@@ -1,0 +1,124 @@
+# mia-migration-bundle
+
+Conjunto de peças que adapta o **GitHub Spec Kit** para migrar sistemas legados de forma controlada: primeiro se mapeia o que o legado faz, depois se decide o destino de cada item, e só então se especifica, planeja e implementa, com testes que provam que o sistema novo dá o mesmo resultado do antigo.
+
+O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
+
+| Peça | Tipo | Para que serve |
+|---|---|---|
+| [`mia-migration`](extensions/mia-migration) | Extensão | Acrescenta três comandos novos: mapear o legado, fazer o de/para e validar cada etapa migrada |
+| [`mia-dotnet`](presets/mia-dotnet) | Preset | Faz os comandos que o Spec Kit já tem gerarem saídas com as regras da casa para .NET |
+
+Versão: 0.1.0 (MVP)
+
+## O que o bundle contém
+
+### Extensão `mia-migration`
+
+| Item | O que faz |
+|---|---|
+| `/speckit.mia-migration.mapear-legado` | Lê o legado sem alterá-lo e gera `.specify/migracao/inventario.md`: dados, regras, telas, relatórios, jobs e integrações, cada um com um ID `L-NNN` e evidência `caminho:linha`. Separa regras implícitas e possíveis defeitos. |
+| `/speckit.mia-migration.de-para` | Para cada item do inventário, registra o destino (migra igual, migra com mudança, não migra ou defeito corrigido), com motivo e quem aprovou. Gera `.specify/migracao/de-para.md`. |
+| `/speckit.mia-migration.validar-etapa` | Valida uma etapa já implementada: confere se atende as regras do legado (de/para, com testes de paridade) e as questões técnicas do projeto modelo (camadas, nomes, bibliotecas, testes, segredos). Não altera nada; gera `.specify/migracao/validacao-<etapa>.md` com as divergências e um veredito recomendado. |
+| `config-template.yml` | Modelo do `mia-migration-config.yml`: onde estão o legado, o projeto modelo e a pasta de saída. |
+
+### Preset `mia-dotnet`
+
+| Item | O que faz |
+|---|---|
+| `constitution-addendum.md` | Acrescenta à constituição os postulados do banco: regra com fonte, legado somente leitura, projeto modelo como referência, nada muda em silêncio, nenhum segredo no código. |
+| `plan-addendum.md` | Acrescenta ao plano as seções obrigatórias: aderência ao projeto modelo, carga de dados e paridade com o legado. |
+| `tasks-addendum.md` | Acrescenta às tarefas a carga de dados e os testes de paridade. |
+| `speckit.specify.md` | Faz o `/speckit.specify` ler o de/para antes de especificar e considerar só o que ele manda migrar. |
+
+## Diagrama de atividades
+
+![Diagrama de atividades por raia](docs/fluxo-atividades.svg)
+
+## O que cada ator faz
+
+### Desenvolvedor
+
+1. **Prepara o projeto:** inicializa o Spec Kit, instala a extensão e o preset e preenche o `mia-migration-config.yml`.
+2. **Decide os destinos:** responde às perguntas do de/para sobre regras implícitas, defeitos, cálculos e itens que talvez não precisem migrar. Nenhuma regra do legado some sem essa decisão.
+3. **Aprova o plano:** revisa o de/para, a paridade e o plano antes da implementação.
+4. **Analisa a validação e aprova:** lê o relatório do `validar-etapa`, decide o que fazer com divergências e atenções e aprova a etapa e a virada.
+
+### GitHub Spec Kit
+
+1. **`/speckit.specify`:** gera a especificação, agora lendo o de/para.
+2. **`/speckit.plan`:** gera o plano técnico.
+3. **`/speckit.tasks` e `/speckit.implement`:** geram as tarefas e implementam código e testes.
+
+Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
+
+### Mia Migration Bundle
+
+1. **Mapeia o legado:** produz o inventário com evidência.
+2. **Conduz o de/para:** sugere destinos, pergunta só o que tem dúvida e grava as decisões.
+3. **Valida a etapa migrada:** confere o código novo contra o de/para (regras do legado e testes de paridade) e contra o projeto modelo, e grava o relatório com o veredito. Se reprovada, o fluxo volta ao `implement`.
+4. **Aplica as regras da casa (preset):** injeta postulados, seções do plano e tarefas obrigatórias nos passos do Spec Kit.
+
+## Pacotes (.zip)
+
+Cada peça é empacotada separadamente, com o manifesto na raiz do zip. Para gerar os pacotes em `dist/`:
+
+```powershell
+powershell -File scripts/build-packages.ps1
+```
+
+Saída: `dist/mia-migration-<versão>.zip` e `dist/mia-dotnet-<versão>.zip`. A versão vem do `extension.yml` e do `preset.yml`.
+
+## Como usar
+
+```bash
+# 1. No repositório do programa a migrar
+specify init --here --integration roo
+
+# 2. Instalar o bundle, a partir dos zips gerados
+specify extension add --from <caminho>/dist/mia-migration-0.1.0.zip
+specify preset add --from <caminho>/dist/mia-dotnet-0.1.0.zip
+
+# Alternativa em desenvolvimento: instalar direto das pastas
+# specify extension add <caminho>/extensions/mia-migration --dev
+# specify preset add --dev <caminho>/presets/mia-dotnet
+
+# 3. Preencher o mia-migration-config.yml (legado e projeto modelo)
+```
+
+Depois, no agente, na ordem:
+
+```
+/speckit.mia-migration.mapear-legado
+/speckit.mia-migration.de-para
+/speckit.specify
+/speckit.plan
+/speckit.tasks
+/speckit.implement
+/speckit.mia-migration.validar-etapa
+```
+
+Se a validação reprovar a etapa, corrija com `/speckit.implement` e rode `validar-etapa` de novo.
+
+## Estrutura
+
+```
+mia-migration-bundle/
+├── docs/fluxo-atividades.svg
+├── scripts/build-packages.ps1
+├── dist/                          (zips gerados pelo script)
+├── extensions/mia-migration/
+│   ├── extension.yml
+│   ├── config-template.yml
+│   └── commands/
+│       ├── speckit.mia-migration.mapear-legado.md
+│       ├── speckit.mia-migration.de-para.md
+│       └── speckit.mia-migration.validar-etapa.md
+└── presets/mia-dotnet/
+    ├── preset.yml
+    ├── commands/speckit.specify.md
+    └── templates/
+        ├── constitution-addendum.md
+        ├── plan-addendum.md
+        └── tasks-addendum.md
+```

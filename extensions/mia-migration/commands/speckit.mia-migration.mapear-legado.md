@@ -18,7 +18,7 @@ Pode indicar um foco (um módulo, uma pasta, uma funcionalidade). Sem foco, mape
 
 ## Princípio
 
-**Toda afirmação cita `caminho:linha`.** O que não for encontrado fica marcado como "não verificado". Um inventário com lacunas declaradas vale mais que um inventário completo e inventado.
+**Toda afirmação cita `caminho:linha`**, com o caminho relativo à raiz do repositório do legado. O que não for encontrado fica marcado como "não verificado". Um inventário com lacunas declaradas vale mais que um inventário completo e inventado.
 
 ## Regras
 
@@ -34,22 +34,27 @@ Os outros comandos (`de-para` e `validar-etapa`) só leem a configuração. Quem
 
 ### Configuração
 
-1. Leia `.specify/extensions/mia-migration/mia-migration-config.yml`.
-2. **Configuração incompleta:** se o arquivo não existir, ou se `legado`, `projeto_modelo` ou `saida` estiver vazio, ainda com texto `<...>` do modelo, ou apontar para uma pasta que não existe, **pergunte ao usuário** e preencha o arquivo (passos 3 a 5). Se estiver tudo preenchido e válido, não pergunte nada e siga para o passo 6.
-3. **Perguntar**, uma pergunta por vez, sempre com uma sugestão:
-   - **Legado:** "Em que pasta está o código do sistema antigo?" Sugira `base-legado/` se ela existir. Se não, procure pastas candidatas na raiz e ofereça as que encontrar.
-   - **Projeto modelo:** "Em que pasta está o projeto modelo .NET (referência de arquitetura, nomes e testes)?" Procure pastas candidatas (por exemplo com `.sln` ou `.csproj`, fora do legado) e ofereça as que encontrar.
-   - **Saída:** "Posso gravar os resultados em `.specify/migracao/`?" Essa é a sugestão padrão; só mude se o usuário pedir.
-4. Valide cada resposta: o caminho existe, é uma pasta, tem arquivos de verdade e **legado e projeto modelo não são a mesma pasta**. Se algo falhar, diga o que e pergunte de novo.
-5. Mostre os 3 valores e **peça confirmação antes de gravar**. Grave o arquivo com este formato, mantendo os comentários do modelo, com caminhos relativos à raiz do repositório:
+1. Leia `.specify/extensions/mia-migration/mia-migration-config.yml`, se existir. Os valores que já estiverem lá (e que não sejam texto `<...>` do modelo) viram a **sugestão** das perguntas.
+2. **Sempre pergunte** os dois caminhos, uma pergunta por vez, mesmo que a configuração já esteja preenchida:
+   - **Legado:** "Qual o caminho do projeto legado (o código do sistema antigo)?"
+   - **Projeto modelo:** "Qual o caminho do projeto modelo .NET (referência de arquitetura, nomes e testes)?"
+
+   Em cada pergunta:
+   - traga a sugestão primeiro, se houver: o valor da configuração. Sem valor na configuração, não invente um caminho: apenas pergunte;
+   - o legado e o projeto modelo são, em regra, **outros repositórios, fora do repositório da aplicação nova**. Espere caminho absoluto (por exemplo `C:\repos\sistema-legado`), mas aceite também caminho relativo à raiz do repositório;
+   - **nunca copie** o legado nem o projeto modelo para dentro do repositório da aplicação nova: o repositório novo guarda só o código novo e os artefatos de migração;
+   - se o usuário responder só "ok" ou "sim", use a sugestão.
+3. Valide cada resposta: o caminho existe, é uma pasta, tem arquivos de verdade e **legado e projeto modelo não são a mesma pasta**. Se algo falhar, diga o que e pergunte de novo. Se o caminho estiver fora da pasta de trabalho, o ambiente pode pedir permissão de leitura ao usuário: isso é esperado. Se mesmo assim você não conseguir lê-lo, diga isso e peça outro caminho.
+4. A pasta de saída **não é perguntada**: use a da configuração ou `.specify/migracao/`. Só mude se o usuário pedir.
+5. Se os caminhos informados forem diferentes dos da configuração, mostre os valores e **peça confirmação antes de gravar**. Grave o arquivo neste formato, mantendo os comentários do modelo:
 
 ```yaml
-legado: "<pasta do legado>/"
-projeto_modelo: "<pasta do projeto modelo>/"
+legado: "<caminho do legado>/"
+projeto_modelo: "<caminho do projeto modelo>/"
 saida: "<pasta de saída>/"
 ```
 
-6. Confira que a pasta do legado e a do projeto modelo existem e têm arquivos de verdade. **Se o usuário não souber responder**, pare e diga o que falta.
+6. **Se o usuário não souber os caminhos**, pare e diga o que falta.
 7. Se `inventario.md` já existir, pergunte se deve sobrescrever ou complementar.
 
 ## Procedimento

@@ -1,12 +1,14 @@
 # Configuração do MIA-Migration para este programa.
 # Fica em .specify/extensions/mia-migration/mia-migration-config.yml
-# Caminhos relativos à raiz do repositório.
+# Preenchido pelo /speckit.mia-migration.mapear-legado, que pergunta os caminhos.
+# O legado e o projeto modelo são outros repositórios, fora deste: use o caminho
+# absoluto (ex.: C:\repos\sistema-legado). Este repositório guarda só o código novo.
 
-# Código do sistema antigo. Somente leitura: nunca é alterado.
-legado: "base-legado/"
+# Repositório do sistema antigo. Somente leitura: nunca é alterado.
+legado: "<caminho do repositório do legado>"
 
-# Projeto modelo da stack (referência obrigatória de arquitetura, nomes e testes).
-projeto_modelo: "<caminho do projeto modelo .NET>"
+# Repositório do projeto modelo da stack (referência obrigatória de arquitetura, nomes e testes).
+projeto_modelo: "<caminho do repositório do projeto modelo .NET>"
 
 # Onde o MIA-Migration grava o que produz.
 saida: ".specify/migracao/"

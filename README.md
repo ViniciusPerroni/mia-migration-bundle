@@ -35,7 +35,7 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 
 | Item | O que faz |
 |---|---|
-| 🗺️ `/speckit.mia-migration.mapear-legado` | Na primeira execução, pergunta os caminhos do legado, do projeto modelo e da saída e preenche o `mia-migration-config.yml`. Depois lê o legado sem alterá-lo e gera `.specify/migracao/inventario.md`: dados, regras, telas, relatórios, jobs e integrações, cada um com um ID `L-NNN` e evidência `caminho:linha`. Separa regras implícitas e possíveis defeitos. |
+| 🗺️ `/speckit.mia-migration.mapear-legado` | Pergunta o caminho do projeto legado e do projeto modelo (sugerindo o que já está no `mia-migration-config.yml`) e grava a configuração. Depois lê o legado sem alterá-lo e gera `.specify/migracao/inventario.md`: dados, regras, telas, relatórios, jobs e integrações, cada um com um ID `L-NNN` e evidência `caminho:linha`. Separa regras implícitas e possíveis defeitos. |
 | 🔀 `/speckit.mia-migration.de-para` | Para cada item do inventário, registra o destino (migra igual, migra com mudança, não migra ou defeito corrigido), com motivo e quem aprovou. Gera `.specify/migracao/de-para.md`. |
 | ✅ `/speckit.mia-migration.validar-etapa` | Valida uma etapa já implementada: confere se atende as regras do legado (de/para, com testes de paridade) e as questões técnicas do projeto modelo (camadas, nomes, bibliotecas, testes, segredos). Não altera nada; gera `.specify/migracao/validacao-<etapa>.md` com as divergências e um veredito recomendado. |
 | ⚙️ `config-template.yml` | Modelo do `mia-migration-config.yml`, criado em `.specify/extensions/mia-migration/`: onde estão o legado, o projeto modelo e a pasta de saída. |
@@ -90,7 +90,7 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 specify init --here --force --integration generic --integration-options="--commands-dir .roo/commands/"
 
 # 2. Instalar o bundle, direto do GitHub
-specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.1.1.zip
+specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.1.2.zip
 specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.1.1.zip
 
 # Alternativa em desenvolvimento: instalar direto das pastas
@@ -98,11 +98,13 @@ specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-
 # specify preset add --dev <caminho>/presets/mia-dotnet
 
 # 3. A configuração (legado e projeto modelo) é preenchida pelo próprio
-#    /speckit.mia-migration.mapear-legado, que pergunta os caminhos na
-#    primeira execução. O arquivo fica em:
+#    /speckit.mia-migration.mapear-legado, que pergunta o caminho do legado
+#    e do projeto modelo a cada execução. O arquivo fica em:
 #    .specify/extensions/mia-migration/mia-migration-config.yml
 #    (também dá para editá-lo à mão)
 ```
+
+> 📂 **Três repositórios separados:** o repositório da aplicação nova guarda só o código novo e os artefatos de migração (`.specify/`, `.roo/`). O legado e o projeto modelo ficam cada um no seu próprio repositório, e o `mapear-legado` pergunta o caminho absoluto de cada um (por exemplo `C:\repos\sistema-legado`). Nada é copiado para dentro do repositório novo.
 
 > 💡 **Fork do Roo Code:** o Spec Kit 1.4.2 não tem a integração `roo`. A integração `generic` grava os comandos em `.roo/commands/`, que é a pasta que o fork lê. Esse fluxo foi testado com o `specify` 1.4.2 e o fork `mia-code` 1.0.1.
 

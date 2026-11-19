@@ -22,7 +22,7 @@ Pode trazer decisões já tomadas ("o relatório mensal não migra") ou restring
 
 ## Pré-requisitos
 
-1. Leia `mia-migration-config.yml` para achar a pasta de saída.
+1. Leia `.specify/extensions/mia-migration/mia-migration-config.yml` para achar a pasta de saída.
 2. Leia `inventario.md`. **Se não existir, pare** e indique `__SPECKIT_COMMAND_MIA-MIGRATION_MAPEAR-LEGADO__`.
 3. Se `de-para.md` já existir, continue a partir dele: preserve as decisões tomadas e trate só os itens novos ou sem destino.
 

@@ -1,6 +1,6 @@
 ## Aderência ao projeto modelo .NET
 
-- **Projeto modelo usado:** [caminho, conforme mia-migration-config.yml] (versão ou commit)
+- **Projeto modelo usado:** [caminho, conforme .specify/extensions/mia-migration/mia-migration-config.yml] (versão ou commit)
 - **Camadas e pastas:** seguir a estrutura do projeto modelo. Toda divergência vai para "Decisões que divergem do projeto modelo".
 - **Bibliotecas:** as mesmas do projeto modelo (acesso a dados, log, validação, testes). Pacote NuGet novo exige decisão registrada.
 

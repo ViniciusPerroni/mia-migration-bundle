@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "mia-dotnet"
   name: "MIA .NET"
-  version: "0.1.0"
+  version: "0.1.1"
   description: "Regras da casa para .NET: postulados, projeto modelo, carga de dados e paridade nos modelos do Spec Kit."
   author: "<time responsável no banco>"
   repository: "<url interna do mia-migration-bundle>"

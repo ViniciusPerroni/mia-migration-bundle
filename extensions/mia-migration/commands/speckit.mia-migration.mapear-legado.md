@@ -22,7 +22,7 @@ Pode indicar um foco (um módulo, uma pasta, uma funcionalidade). Sem foco, mape
 
 ## Regras
 
-1. **Não altere nada** no legado nem no projeto modelo. Escreva só na pasta de saída.
+1. **Não altere nada** no legado nem no projeto modelo. Escreva só na pasta de saída e, na etapa de configuração, no `mia-migration-config.yml`.
 2. **Não rode** build, instalação de dependências, testes nem o sistema.
 3. **Nunca copie segredos** (connection strings, senhas, tokens, chaves). Cite o arquivo e o nome da chave.
 4. **Não estime métricas** que você não mediu.
@@ -30,9 +30,27 @@ Pode indicar um foco (um módulo, uma pasta, uma funcionalidade). Sem foco, mape
 
 ## Pré-requisitos
 
-1. Leia `mia-migration-config.yml` para saber onde estão o legado, o projeto modelo e a pasta de saída.
-2. Confira que a pasta do legado e a do projeto modelo existem e têm arquivos de verdade. **Se faltar uma das duas, pare** e diga o que falta.
-3. Se `inventario.md` já existir, pergunte se deve sobrescrever ou complementar.
+Os outros comandos (`de-para` e `validar-etapa`) só leem a configuração. Quem a preenche é este comando.
+
+### Configuração
+
+1. Leia `.specify/extensions/mia-migration/mia-migration-config.yml`.
+2. **Configuração incompleta:** se o arquivo não existir, ou se `legado`, `projeto_modelo` ou `saida` estiver vazio, ainda com texto `<...>` do modelo, ou apontar para uma pasta que não existe, **pergunte ao usuário** e preencha o arquivo (passos 3 a 5). Se estiver tudo preenchido e válido, não pergunte nada e siga para o passo 6.
+3. **Perguntar**, uma pergunta por vez, sempre com uma sugestão:
+   - **Legado:** "Em que pasta está o código do sistema antigo?" Sugira `base-legado/` se ela existir. Se não, procure pastas candidatas na raiz e ofereça as que encontrar.
+   - **Projeto modelo:** "Em que pasta está o projeto modelo .NET (referência de arquitetura, nomes e testes)?" Procure pastas candidatas (por exemplo com `.sln` ou `.csproj`, fora do legado) e ofereça as que encontrar.
+   - **Saída:** "Posso gravar os resultados em `.specify/migracao/`?" Essa é a sugestão padrão; só mude se o usuário pedir.
+4. Valide cada resposta: o caminho existe, é uma pasta, tem arquivos de verdade e **legado e projeto modelo não são a mesma pasta**. Se algo falhar, diga o que e pergunte de novo.
+5. Mostre os 3 valores e **peça confirmação antes de gravar**. Grave o arquivo com este formato, mantendo os comentários do modelo, com caminhos relativos à raiz do repositório:
+
+```yaml
+legado: "<pasta do legado>/"
+projeto_modelo: "<pasta do projeto modelo>/"
+saida: "<pasta de saída>/"
+```
+
+6. Confira que a pasta do legado e a do projeto modelo existem e têm arquivos de verdade. **Se o usuário não souber responder**, pare e diga o que falta.
+7. Se `inventario.md` já existir, pergunte se deve sobrescrever ou complementar.
 
 ## Procedimento
 

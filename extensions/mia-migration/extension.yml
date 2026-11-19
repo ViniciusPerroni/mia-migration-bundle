@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "mia-migration"
   name: "MIA-Migration"
-  version: "0.1.0"
+  version: "0.1.1"
   description: "Comandos de migração de legado: mapear o legado com evidência caminho:linha, decidir o destino de cada item (de/para) e validar cada etapa migrada."
   category: "process"
   effect: "read-write"

@@ -30,7 +30,7 @@ Indica a etapa a validar: um módulo, uma funcionalidade ou uma lista de IDs `L-
 
 ## Pré-requisitos
 
-1. Leia `mia-migration-config.yml` para achar o legado, o projeto modelo e a pasta de saída.
+1. Leia `.specify/extensions/mia-migration/mia-migration-config.yml` para achar o legado, o projeto modelo e a pasta de saída.
 2. Leia `inventario.md` e `de-para.md`. **Se faltar um, pare** e indique `__SPECKIT_COMMAND_MIA-MIGRATION_MAPEAR-LEGADO__` ou `__SPECKIT_COMMAND_MIA-MIGRATION_DE-PARA__`. **Se o de/para tiver pendentes na etapa, pare** e peça para concluí-lo.
 3. Leia a spec, o plano e as tarefas da feature. **Se não houver código implementado para a etapa, pare** e indique `__SPECKIT_COMMAND_IMPLEMENT__`.
 4. Se já existir `validacao-<etapa>.md`, pergunte se deve sobrescrever ou criar uma nova rodada.

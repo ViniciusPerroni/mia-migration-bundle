@@ -1,4 +1,5 @@
 # Configuração do MIA-Migration para este programa.
+# Fica em .specify/extensions/mia-migration/mia-migration-config.yml
 # Caminhos relativos à raiz do repositório.
 
 # Código do sistema antigo. Somente leitura: nunca é alterado.

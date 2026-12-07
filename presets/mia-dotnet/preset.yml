@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "mia-dotnet"
   name: "MIA .NET"
-  version: "0.1.1"
+  version: "0.2.0"
   description: "Regras da casa para .NET: postulados, projeto modelo, carga de dados e paridade nos modelos do Spec Kit."
   author: "<time responsável no banco>"
   repository: "<url interna do mia-migration-bundle>"
@@ -39,7 +39,7 @@ provides:
     - type: "command"
       name: "speckit.specify"
       file: "commands/speckit.specify.md"
-      description: "Especificar só o que o de/para manda migrar"
+      description: "Especificar só o que o de/para manda migrar, no escopo do PROJETO.md e com o vocabulário do DOMINIO.md"
       strategy: "wrap"
 
 tags:

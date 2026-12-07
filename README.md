@@ -25,7 +25,7 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 | 🔌 [`mia-migration`](extensions/mia-migration) | Extensão | Acrescenta três comandos novos: mapear o legado, fazer o de/para e validar cada etapa migrada |
 | 🎛️ [`mia-dotnet`](presets/mia-dotnet) | Preset | Faz os comandos que o Spec Kit já tem gerarem saídas com as regras da casa para .NET |
 
-🏷️ **Versão:** 0.1.1 (MVP)
+🏷️ **Versão:** 0.2.0 (MVP)
 
 ---
 
@@ -35,8 +35,8 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 
 | Item | O que faz |
 |---|---|
-| 🗺️ `/speckit.mia-migration.mapear-legado` | Pergunta o caminho do projeto legado e do projeto modelo (sugerindo o que já está no `mia-migration-config.yml`) e grava a configuração. Depois lê o legado sem alterá-lo e gera `.specify/migracao/inventario.md`: dados, regras, telas, relatórios, jobs e integrações, cada um com um ID `L-NNN` e evidência `caminho:linha`. Separa regras implícitas e possíveis defeitos. |
-| 🔀 `/speckit.mia-migration.de-para` | Para cada item do inventário, registra o destino (migra igual, migra com mudança, não migra ou defeito corrigido), com motivo e quem aprovou. Gera `.specify/migracao/de-para.md`. |
+| 🗺️ `/speckit.mia-migration.mapear-legado` | Pergunta o caminho do projeto legado e do projeto modelo, sem sugerir nem procurar nada, aguarda a resposta e só então grava o `mia-migration-config.yml`. Depois lê o legado sem alterá-lo, em qualquer tecnologia, e gera em `.specify/migracao/` sete arquivos: `INVENTARIO.md` (itens `L-NNN`, regras implícitas `I-NNN` e possíveis defeitos `D-NNN`), `STACK.md`, `ARQUITETURA.md`, `DOMINIO.md`, `QUALIDADE.md`, `ANALISE-CONSOLIDADA.md` (com a complexidade da migração) e `PROJETO.md`. Tudo com evidência `caminho:linha`. |
+| 🔀 `/speckit.mia-migration.de-para` | Lê os artefatos do `mapear-legado` e, para cada item do inventário (`L`, `I` e `D`), registra o destino (migra igual, migra com mudança, não migra ou defeito corrigido), com motivo, comportamento novo e quem aprovou (nome e data). Confirma em lotes o que não tem dúvida, pergunta o que tem, confere contradições e gera `.specify/migracao/de-para.md`. |
 | ✅ `/speckit.mia-migration.validar-etapa` | Valida uma etapa já implementada: confere se atende as regras do legado (de/para, com testes de paridade) e as questões técnicas do projeto modelo (camadas, nomes, bibliotecas, testes, segredos). Não altera nada; gera `.specify/migracao/validacao-<etapa>.md` com as divergências e um veredito recomendado. |
 | ⚙️ `config-template.yml` | Modelo do `mia-migration-config.yml`, criado em `.specify/extensions/mia-migration/`: onde estão o legado, o projeto modelo e a pasta de saída. |
 
@@ -47,7 +47,7 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 | 📜 `constitution-addendum.md` | Acrescenta à constituição os postulados do banco: regra com fonte, legado somente leitura, projeto modelo como referência, nada muda em silêncio, nenhum segredo no código. |
 | 📐 `plan-addendum.md` | Acrescenta ao plano as seções obrigatórias: aderência ao projeto modelo, carga de dados e paridade com o legado. |
 | ☑️ `tasks-addendum.md` | Acrescenta às tarefas a carga de dados e os testes de paridade. |
-| 📝 `speckit.specify.md` | Faz o `/speckit.specify` ler o de/para antes de especificar e considerar só o que ele manda migrar. |
+| 📝 `speckit.specify.md` | Faz o `/speckit.specify` ler o de/para antes de especificar e considerar só o que ele manda migrar. Se existirem, lê também `PROJETO.md` (escopo e restrições) e `DOMINIO.md` (vocabulário do negócio). |
 
 ---
 
@@ -76,7 +76,7 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 
 ### 🤖 Mia Migration Bundle
 
-1. **Mapeia o legado:** produz o inventário com evidência.
+1. **Mapeia o legado:** produz o inventário, as quatro análises (stack, arquitetura, domínio, qualidade), a análise consolidada e o `PROJETO.md`, tudo com evidência.
 2. **Conduz o de/para:** sugere destinos, pergunta só o que tem dúvida e grava as decisões.
 3. **Valida a etapa migrada:** confere o código novo contra o de/para (regras do legado e testes de paridade) e contra o projeto modelo, e grava o relatório com o veredito. Se reprovada, o fluxo volta ao `implement`.
 4. **Aplica as regras da casa (preset):** injeta postulados, seções do plano e tarefas obrigatórias nos passos do Spec Kit.
@@ -90,8 +90,8 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 specify init --here --force --integration generic --integration-options="--commands-dir .roo/commands/"
 
 # 2. Instalar o bundle, direto do GitHub
-specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.1.2.zip
-specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.1.1.zip
+specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.2.0.zip
+specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.2.0.zip
 
 # Alternativa em desenvolvimento: instalar direto das pastas
 # specify extension add <caminho>/extensions/mia-migration --dev

@@ -1,0 +1,63 @@
+#!/bin/sh
+# MIA: bloqueia commit com chaves, senhas e outros segredos.
+# Instalado em .git/hooks/pre-commit. Nunca imprime o valor encontrado.
+# Falso positivo: acrescente "mia:permitir" na própria linha, após revisar.
+
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp" "$tmp.f"' EXIT
+falhou=0
+
+aviso() { echo "  [$1] $2" >&2; }
+
+# 1. Arquivos que não devem ser versionados.
+git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR > "$tmp.f"
+while IFS= read -r f; do
+  nome=${f##*/}
+  case "$nome" in
+    *.example|*.sample|*.template) ;;
+    .env|.env.*|*.pfx|*.p12|*.pem|*.key|*.jks|*.keystore|id_rsa|id_ed25519|secrets.json)
+      aviso "arquivo sensível" "$f"; falhou=1 ;;
+  esac
+done < "$tmp.f"
+
+# 2. Linhas adicionadas, no formato arquivo:linha<TAB>conteúdo.
+git -c core.quotepath=off diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR |
+awk '
+  /^diff --git / { cab = 1; next }
+  cab && /^\+\+\+ / { f = substr($0, 7); next }
+  /^@@/ { cab = 0; split($3, a, ","); n = substr(a[1], 2) + 0; next }
+  !cab && /^\+/ { if (index($0, "mia:permitir") == 0) print f ":" n "\t" substr($0, 2); n++ }
+' > "$tmp"
+
+TAB=$(printf '\t')
+
+regra() {
+  achados=$(grep -aiE -e "$TAB.*($2)" "$tmp" | cut -f1)
+  if [ -n "$achados" ]; then
+    echo "$achados" | while IFS= read -r local; do aviso "$1" "$local"; done
+    falhou=1
+  fi
+}
+
+regra "chave privada" '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+regra "token de provedor" 'AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}'
+regra "token JWT" 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+regra "senha em connection string" '(;|"|'\'')[[:space:]]*(password|pwd)[[:space:]]*=[[:space:]]*[^;"'\''<>{}$%*[:space:]().]{3,}(;|"|'\'')'
+regra "segredo atribuído no código ou na configuração" '(password|passwd|senha|secret|api[_-]?key|access[_-]?key|token|client[_-]?secret)["'\'']?[[:space:]]*(:|=|:=|=>)[[:space:]]*["'\''][^"'\''$<>{}%* ]{6,}["'\'']'
+regra "credencial em URL" '[a-z][a-z0-9+.-]*://[^/[:space:]:@"'\'']+:[^/[:space:]@"'\''$<{]+@'
+
+# 3. Endereços internos: só avisa, não bloqueia.
+ips=$(grep -aE -e "$TAB.*(^|[^0-9.])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}" "$tmp" | cut -f1)
+if [ -n "$ips" ]; then
+  echo "MIA: atenção, endereço IP interno (não bloqueia):" >&2
+  echo "$ips" | while IFS= read -r local; do aviso "ip interno" "$local"; done
+fi
+
+if [ "$falhou" -ne 0 ]; then
+  echo "" >&2
+  echo "MIA: commit bloqueado. Há segredo ou arquivo sensível nos itens acima." >&2
+  echo "Use variável de ambiente ou cofre de segredos e versione só um exemplo sem valores." >&2
+  echo "Se o segredo já foi enviado antes, ele precisa ser trocado (rotacionado)." >&2
+  exit 1
+fi
+exit 0

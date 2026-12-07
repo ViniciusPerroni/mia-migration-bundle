@@ -4,6 +4,15 @@
 - **Camadas e pastas:** seguir a estrutura do projeto modelo. Toda divergência vai para "Decisões que divergem do projeto modelo".
 - **Bibliotecas:** as mesmas do projeto modelo (acesso a dados, log, validação, testes). Pacote NuGet novo exige decisão registrada.
 
+## Segredos e dados sensíveis
+
+| Valor (só o nome, nunca o conteúdo) | Onde está no legado (arquivo e chave) | Como o sistema novo recebe |
+|---|---|---|
+| [ex.: chave da API externa] | [caminho:linha] | [variável de ambiente, cofre ou secret, conforme o projeto modelo] |
+
+- **Arquivo de exemplo versionado:** [nome do arquivo, só com os nomes das variáveis]
+- **Ignorados no git:** [arquivos locais com valores]
+
 ## Carga de dados do legado
 
 Se o inventário e o de/para não indicarem dados a migrar (sem banco nem arquivos persistidos), escreva "Não se aplica", com o motivo e a evidência, e apague os itens abaixo.

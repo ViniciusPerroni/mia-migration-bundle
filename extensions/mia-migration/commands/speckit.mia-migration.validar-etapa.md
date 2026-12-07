@@ -22,7 +22,8 @@ Indica a etapa a validar: um módulo, uma funcionalidade ou uma lista de IDs `L-
 
 ## Regras
 
-1. **Não altere nada**: nem o código novo, nem o legado, nem o projeto modelo. Escreva só o relatório na pasta de saída.
+1. **Não altere o código novo**: escreva só o relatório na pasta de saída.
+   **O legado e o projeto modelo são somente leitura.** Neles, não crie, edite, apague, mova nem formate arquivos; não rode build, restore, testes nem o sistema (gravam `bin/`, `obj/` e pacotes); e não use comandos git que mudem algo (commit, checkout, switch, pull, merge, reset, stash, clean). Se uma tarefa parecer exigir isso, **pare e pergunte**. Se o ambiente pedir permissão para escrever em um desses caminhos, a ação está errada: não peça a aprovação.
 2. **Nunca execute o legado.** O comportamento esperado vem do inventário, do de/para e dos valores registrados na seção "Como provar" do plano.
 3. Você **pode** rodar o build e os testes do projeto novo para verificar. Se não for possível, registre como "não verificado".
 4. **Nunca copie segredos** (connection strings, senhas, tokens, chaves). Cite o arquivo e o nome da chave.
@@ -64,10 +65,16 @@ Compare o código novo com o projeto modelo indicado na configuração:
 - bibliotecas: acesso a dados, log, validação e testes; pacote NuGet novo sem decisão registrada é divergência;
 - padrão de testes (framework, estrutura, nomenclatura);
 - tratamento de erros, log e validação de entrada;
-- **segredos** em código, testes ou documentos;
+- **segredos e dados de infraestrutura** (chaves, senhas, tokens, connection strings, certificados, IPs, nomes de servidor, URLs internas) em código, configuração versionada, testes ou documentos. Verifique também o que está versionado no git, não só os arquivos da etapa. Qualquer achado é **sempre divergência bloqueante**, não aceita decisão no plano: indique arquivo e linha (nunca o valor), proponha variável de ambiente ou cofre e, se já foi commitado, a troca do segredo. Confira também se o hook `.git/hooks/pre-commit` está instalado; se não estiver, registre como atenção;
 - **referência ao código do legado** a partir do código novo.
 
 Divergência só é aceitável se estiver em "Decisões que divergem do projeto modelo", no plano, com aprovação.
+
+**Integridade do legado e do projeto modelo.** Em cada um, rode `git --no-optional-locks status --porcelain` e `git rev-parse HEAD` e compare com a seção "Estado dos repositórios de referência" do `INVENTARIO.md`:
+
+- arquivo modificado, criado ou apagado que não estava no estado inicial: **divergência bloqueante**; liste os arquivos e não reverta por conta própria;
+- commit diferente do inicial: **atenção**, o usuário confirma se foi uma atualização esperada;
+- sem git ou sem estado inicial registrado: "não verificado".
 
 ### 4. Validar a carga de dados (se a etapa incluir)
 

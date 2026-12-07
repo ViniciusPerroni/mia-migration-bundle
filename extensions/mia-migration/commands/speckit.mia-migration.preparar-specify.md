@@ -21,6 +21,8 @@ Este repositório é uma migração de legado. Os artefatos do mapeamento ficam 
 6. Para "Migra com mudança" e "Defeito corrigido", o requisito descreve o **comportamento novo** registrado em "Diferenças aprovadas".
 7. As "Lacunas herdadas" do de/para entram na especificação como premissas ou pontos a esclarecer.
 
+**O legado e o projeto modelo são somente leitura.** Neles, não crie, edite, apague, mova nem formate arquivos; não rode build, restore, testes nem o sistema (gravam `bin/`, `obj/` e pacotes); e não use comandos git que mudem algo (commit, checkout, switch, pull, merge, reset, stash, clean). Se uma tarefa parecer exigir isso, **pare e pergunte**. Se o ambiente pedir permissão para escrever em um desses caminhos, a ação está errada: não peça a aprovação. Isso vale durante a especificação e todos os passos seguintes.
+
 ## Entrega
 
 Responda em poucas linhas: situação do de/para, escopo, quantos itens entram na especificação e as regras acima. Depois volte ao `__SPECKIT_COMMAND_SPECIFY__` e siga essas regras.

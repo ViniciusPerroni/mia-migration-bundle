@@ -1,0 +1,2 @@
+# Hooks do git precisam de fim de linha LF, mesmo no Windows.
+extensions/mia-migration/scripts/* text eol=lf

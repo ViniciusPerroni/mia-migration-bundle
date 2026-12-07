@@ -11,8 +11,10 @@ Conjunto de peças que adapta o **GitHub Spec Kit** para migrar sistemas legados
 3. [🔄 Fluxo de atividades](#-fluxo-de-atividades)
 4. [👥 O que cada ator faz](#-o-que-cada-ator-faz)
 5. [🚀 Como usar](#-como-usar)
-6. [📦 Pacotes zip](#-pacotes-zip)
-7. [📁 Estrutura do repositório](#-estrutura-do-repositório)
+6. [🔒 Segurança](#-segurança)
+7. [🛡️ Proteção do legado e do projeto modelo](#️-proteção-do-legado-e-do-projeto-modelo)
+8. [📦 Pacotes zip](#-pacotes-zip)
+9. [📁 Estrutura do repositório](#-estrutura-do-repositório)
 
 ---
 
@@ -25,7 +27,7 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 | 🔌 [`mia-migration`](extensions/mia-migration) | Extensão | Acrescenta os comandos de mapear o legado, fazer o de/para e validar cada etapa migrada, e um gancho antes do `specify` |
 | 🎛️ [`mia-dotnet`](presets/mia-dotnet) | Preset | Faz os comandos que o Spec Kit já tem gerarem saídas com as regras da casa para .NET |
 
-🏷️ **Versão:** 0.3.0 (MVP)
+🏷️ **Versão:** 0.4.0 (MVP)
 
 ---
 
@@ -97,8 +99,8 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 specify init --here --force --integration generic --integration-options="--commands-dir .roo/commands/"
 
 # 2. Instalar o bundle, direto do GitHub
-specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.3.0.zip
-specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.3.0.zip
+specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.4.0.zip
+specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.4.0.zip
 
 # Alternativa em desenvolvimento: instalar direto das pastas
 # specify extension add <caminho>/extensions/mia-migration --dev
@@ -132,6 +134,44 @@ Depois, no agente, na ordem:
 
 ---
 
+## 🔒 Segurança
+
+Chaves, senhas e dados de infraestrutura não podem ser commitados. O bundle trata isso em duas camadas:
+
+1. **Regras para o agente:** a constituição, o plano, as tarefas e o `validar-etapa` exigem variável de ambiente ou cofre de segredos, e tratam qualquer segredo no repositório como bloqueante.
+2. **Bloqueio no git:** um hook `pre-commit` recusa o commit com chaves privadas, tokens, senhas, connection strings com senha, credenciais em URL e arquivos como `.env` e `.pfx`. IPs internos só geram aviso.
+
+Instale o hook em **cada clone** da aplicação nova:
+
+```powershell
+if (Test-Path .git\hooks\pre-commit) { "Já existe um pre-commit: junte os dois à mão." }
+else { Copy-Item .specify\extensions\mia-migration\scripts\pre-commit .git\hooks\pre-commit }
+```
+
+> ⚠️ **Limites:** o hook reconhece padrões comuns, não todo segredo nem nomes de servidor. Ele é local e pode ser ignorado com `--no-verify`. Para garantia, ative também a varredura de segredos no servidor git ou no CI. Falso positivo revisado: acrescente `mia:permitir` na linha.
+
+---
+
+## 🛡️ Proteção do legado e do projeto modelo
+
+Os dois repositórios de referência nunca podem ser alterados. O bundle trata isso em três camadas:
+
+1. **Regra para o agente:** a constituição e os comandos proíbem escrever, compilar ou rodar git que mude algo nesses repositórios.
+2. **Detecção:** o `mapear-legado` registra o estado inicial e o `validar-etapa` compara. Qualquer arquivo mudado é divergência bloqueante.
+3. **Bloqueio no Windows (recomendado):** retira a permissão de escrita da sua conta nas duas pastas. Leitura e `git status` continuam funcionando.
+
+```powershell
+# Bloquear (repita para o legado e para o projeto modelo)
+icacls C:\repos\sistema-legado /deny "$env:USERDOMAIN\$($env:USERNAME):(OI)(CI)(WD,AD,WEA,WA,DE,DC)"
+
+# Desbloquear quando precisar atualizar o repositório (git pull)
+icacls C:\repos\sistema-legado /remove:d "$env:USERDOMAIN\$env:USERNAME"
+```
+
+No Mia Code, também mantenha **desligada** a aprovação automática de escrita fora do workspace.
+
+---
+
 ## 📦 Pacotes zip
 
 Cada peça é empacotada separadamente, com o manifesto na raiz do zip. Para gerar os pacotes em `dist/`:
@@ -156,6 +196,7 @@ mia-migration-bundle/
 ├── extensions/mia-migration/
 │   ├── extension.yml
 │   ├── config-template.yml
+│   ├── scripts/pre-commit
 │   └── commands/
 │       ├── speckit.mia-migration.mapear-legado.md
 │       ├── speckit.mia-migration.de-para.md

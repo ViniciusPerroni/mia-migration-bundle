@@ -1,0 +1,2 @@
+# O hook precisa de fim de linha LF, mesmo no Windows.
+pre-commit text eol=lf

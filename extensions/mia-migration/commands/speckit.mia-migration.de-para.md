@@ -22,7 +22,7 @@ Pode trazer decisões já tomadas ("o relatório mensal não migra") ou restring
 
 ## Regras
 
-1. **Não altere nada** no legado, no projeto modelo nem nos artefatos do `mapear-legado`. Escreva só o `de-para.md`.
+1. **O legado e o projeto modelo são somente leitura.** Neles, não crie, edite, apague, mova nem formate arquivos; não rode build, restore, testes nem o sistema (gravam `bin/`, `obj/` e pacotes); e não use comandos git que mudem algo (commit, checkout, switch, pull, merge, reset, stash, clean). Se uma tarefa parecer exigir isso, **pare e pergunte**. Se o ambiente pedir permissão para escrever em um desses caminhos, a ação está errada: não peça a aprovação. Não altere também os artefatos do `mapear-legado`. Escreva só o `de-para.md`.
 2. Você **pode ler** o legado (somente leitura) para dar um exemplo concreto ou conferir uma evidência. A evidência do de/para é **copiada do inventário**, em caminho relativo à raiz do repositório do legado, nunca em caminho absoluto.
 3. **Nunca copie segredos** nem dados pessoais. Cite o arquivo e o nome da chave.
 4. **Não decida pelo usuário.** Sem resposta, o item é pendente.
@@ -83,6 +83,8 @@ Junte as dúvidas por tema e pergunte em rodadas curtas, uma pergunta por vez. E
 **Itens relacionados:** um `I-NNN` ou `D-NNN` costuma descrever o mesmo comportamento de um `L-NNN` (por exemplo, a regra de autorização e o defeito de autorização ausente). Decida os dois **na mesma pergunta**, para que as decisões não se contradigam, e cite o vínculo na coluna "Motivo".
 
 **Itens de tecnologia e arquitetura** (linguagem, framework, ponto de entrada, estilo de API, estrutura de projetos): a arquitetura do sistema novo vem do projeto modelo. Sugira "Migra com mudança: segue o projeto modelo", ou "Não migra" se for só detalhe de implementação, e pergunte. Nunca "Migra igual" por padrão.
+
+**Segredos e dados de infraestrutura fixos no legado:** nunca são "Migra igual". Sugira "Defeito corrigido", com o comportamento novo "lido de variável de ambiente ou cofre de segredos", sem escrever o valor.
 
 **Dados pessoais, segredos e artefatos gerados** (por exemplo arquivos de saída históricos no repositório do legado): o repositório novo guarda só código. Sugira "Não migra" para os artefatos e pergunte o tratamento dos dados.
 

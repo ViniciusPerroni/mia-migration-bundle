@@ -34,9 +34,9 @@ Pode indicar um foco (um módulo, uma pasta, uma funcionalidade). Sem foco, mape
 
 ## Regras
 
-1. **Não altere nada** no legado nem no projeto modelo. Escreva só na pasta de saída e, na etapa de configuração, no `mia-migration-config.yml`.
+1. **O legado e o projeto modelo são somente leitura.** Neles, não crie, edite, apague, mova nem formate arquivos; não rode build, restore, testes nem o sistema (gravam `bin/`, `obj/` e pacotes); e não use comandos git que mudem algo (commit, checkout, switch, pull, merge, reset, stash, clean). Se uma tarefa parecer exigir isso, **pare e pergunte**. Se o ambiente pedir permissão para escrever em um desses caminhos, a ação está errada: não peça a aprovação. Escreva só na pasta de saída e, na etapa de configuração, no `mia-migration-config.yml`.
 2. **Não rode** build, instalação de dependências, testes nem o sistema: eles gravam arquivos e podem baixar pacotes. Comandos somente de leitura (contar linhas, `git log`) são permitidos.
-3. **Nunca copie segredos** (connection strings, senhas, tokens, chaves). Cite o arquivo e o nome da chave. Os documentos vão para o git.
+3. **Nunca copie segredos nem dados de infraestrutura** (connection strings, senhas, tokens, chaves, IPs, nomes de servidor, URLs internas). Cite o arquivo e o nome da chave. Os documentos vão para o git. Segredo ou dado sensível fixo no código ou em configuração versionada do legado é um **possível defeito** (`D-NNN`): registre-o e avise o usuário que o valor pode precisar ser trocado.
 4. **Métrica que você não mediu fica "não medido"**, com o comando ou ferramenta que mediria. Nunca estime cobertura, complexidade ciclomática nem acoplamento.
 5. **Esforço é tamanho relativo: P, M ou G.** Nunca horas ou dias.
 6. **Descubra a tecnologia lendo o próprio projeto** (arquivos de projeto, extensões, pastas). Não assuma linguagem nem framework.
@@ -63,6 +63,17 @@ Os outros comandos (`de-para` e `validar-etapa`) só leem a configuração. Quem
 5. Só depois de gravar, siga para a Fase 1.
 
 **Nunca copie** o legado nem o projeto modelo para dentro do repositório da aplicação nova. Se o ambiente pedir permissão de leitura para uma pasta fora do repositório, é esperado.
+
+## Estado inicial do legado e do projeto modelo
+
+Antes de ler qualquer arquivo, anote o estado de **cada um dos dois** repositórios (somente leitura):
+
+```text
+git -C <caminho> rev-parse HEAD
+git -C <caminho> --no-optional-locks status --porcelain
+```
+
+Registre no `INVENTARIO.md`, na seção **Estado dos repositórios de referência**: commit e arquivos já modificados. Sem git, escreva "não verificado". Antes da Entrega, rode os mesmos comandos e compare: **se algo mudou, avise o usuário imediatamente**, liste os arquivos e não tente reverter por conta própria.
 
 ## Fase 1: Verificação e inventário
 
@@ -169,7 +180,8 @@ Não faça commit: isso é decisão do usuário. Resuma em poucas linhas:
 - agrupamentos de domínio candidatos (lista curta);
 - os 3 débitos técnicos críticos;
 - complexidade da migração;
-- lacunas e o que ficou "a confirmar".
+- lacunas e o que ficou "a confirmar";
+- confirmação de que o legado e o projeto modelo não foram alterados (ou o que mudou).
 
 Indique o próximo passo: `__SPECKIT_COMMAND_MIA-MIGRATION_DE-PARA__`.
 

@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "mia-migration"
   name: "MIA-Migration"
-  version: "0.1.2"
+  version: "0.2.0"
   description: "Comandos de migração de legado: mapear o legado com evidência caminho:linha, decidir o destino de cada item (de/para) e validar cada etapa migrada."
   category: "process"
   effect: "read-write"
@@ -19,11 +19,11 @@ provides:
   commands:
     - name: "speckit.mia-migration.mapear-legado"
       file: "commands/speckit.mia-migration.mapear-legado.md"
-      description: "Mapeia o legado (somente leitura) e gera o inventário com evidência caminho:linha"
+      description: "Mapeia o legado (somente leitura) e gera inventário, stack, arquitetura, domínio, qualidade, análise consolidada e PROJETO, com evidência caminho:linha"
 
     - name: "speckit.mia-migration.de-para"
       file: "commands/speckit.mia-migration.de-para.md"
-      description: "Decide o destino de cada item do inventário: migra igual, migra com mudança, não migra ou defeito corrigido"
+      description: "Decide o destino de cada item do inventário (L, I e D): migra igual, migra com mudança, não migra ou defeito corrigido, usando os artefatos do mapear-legado"
 
     - name: "speckit.mia-migration.validar-etapa"
       file: "commands/speckit.mia-migration.validar-etapa.md"

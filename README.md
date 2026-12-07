@@ -47,9 +47,9 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 
 | Item | O que faz |
 |---|---|
-| 📜 `constitution-addendum.md` | Acrescenta à constituição os postulados do banco: regra com fonte, legado somente leitura, projeto modelo como referência, nada muda em silêncio, nenhum segredo no código. |
-| 📐 `plan-addendum.md` | Acrescenta ao plano as seções obrigatórias: aderência ao projeto modelo, carga de dados e paridade com o legado. |
-| ☑️ `tasks-addendum.md` | Acrescenta às tarefas a carga de dados e os testes de paridade. |
+| 📜 `constitution-addendum.md` | Acrescenta à constituição os postulados do banco: regra com fonte, legado somente leitura, projeto modelo como referência, nada muda em silêncio, nada sensível no repositório. |
+| 📐 `plan-addendum.md` | Acrescenta ao plano as seções obrigatórias: aderência ao projeto modelo, segredos e dados sensíveis, carga de dados e paridade com o legado. |
+| ☑️ `tasks-addendum.md` | Acrescenta às tarefas a carga de dados, os testes de paridade, o tratamento de segredos e a conferência do legado e do modelo. |
 
 ---
 
@@ -88,47 +88,101 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 
 ## 🚀 Como usar
 
-> 🐍 **Pré-requisito no Windows:** os scripts do Spec Kit precisam de um Python 3 com PyYAML para juntar os adendos do preset. Se `python3` for só o atalho da Microsoft Store, `plan`, `tasks` e `constitution` falham. Aponte para o Python do próprio `specify` (instalado com `uv`) e reinicie o VS Code:
->
-> ```powershell
-> [Environment]::SetEnvironmentVariable('SPECKIT_PYTHON_EXECUTABLE', "$env:APPDATA\uv\tools\specify-cli\Scripts\python.exe", 'User')
-> ```
+> 📂 **São três repositórios separados:** a **aplicação nova** (onde tudo abaixo é instalado, e que guarda só o código novo e os artefatos de migração), o **legado** e o **projeto modelo**. Os dois últimos já precisam estar clonados na sua máquina. Nada é copiado deles para a aplicação nova.
 
-```bash
-# 1. No repositório do programa a migrar
-specify init --here --force --integration generic --integration-options="--commands-dir .roo/commands/"
+### 🧰 Passo 0: preparar a máquina, uma vez só
 
-# 2. Instalar o bundle, direto do GitHub
-specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.4.0.zip
-specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.4.0.zip
+Você precisa de: `git`, Python 3.11 ou superior, [`uv`](https://docs.astral.sh/uv/), o Spec Kit (`specify`) e o fork do Roo Code (`mia-code`) instalado no VS Code.
 
-# Alternativa em desenvolvimento: instalar direto das pastas
-# specify extension add <caminho>/extensions/mia-migration --dev
-# specify preset add --dev <caminho>/presets/mia-dotnet
+```powershell
+# Instalar o Spec Kit na versão testada (pule se "specify version" já mostrar 1.4.2).
+# Se a sua equipe usa um fork interno do Spec Kit, troque a URL pela dele.
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.2
+specify version
 
-# 3. A configuração (legado e projeto modelo) é preenchida pelo próprio
-#    /speckit.mia-migration.mapear-legado, que pergunta o caminho do legado
-#    e do projeto modelo a cada execução. O arquivo fica em:
-#    .specify/extensions/mia-migration/mia-migration-config.yml
-#    (também dá para editá-lo à mão)
+# Python usado pelos scripts do Spec Kit
+[Environment]::SetEnvironmentVariable('SPECKIT_PYTHON_EXECUTABLE', "$env:APPDATA\uv\tools\specify-cli\Scripts\python.exe", 'User')
 ```
 
-> 📂 **Três repositórios separados:** o repositório da aplicação nova guarda só o código novo e os artefatos de migração (`.specify/`, `.roo/`). O legado e o projeto modelo ficam cada um no seu próprio repositório, e o `mapear-legado` pergunta o caminho absoluto de cada um (por exemplo `C:\repos\sistema-legado`). Nada é copiado para dentro do repositório novo.
+Depois, **feche e abra o VS Code e os terminais**.
 
-> 💡 **Fork do Roo Code:** o Spec Kit 1.4.2 não tem a integração `roo`. A integração `generic` grava os comandos em `.roo/commands/`, que é a pasta que o fork lê. Esse fluxo foi testado com o `specify` 1.4.2 e o fork `mia-code` 1.0.1.
+> 🐍 Sem essa variável, se `python3` for só o atalho da Microsoft Store, `plan`, `tasks` e `constitution` falham.
 
-Depois, no agente, na ordem:
+### 📁 Passo 1: criar o projeto da aplicação nova
+
+```powershell
+mkdir C:\repos\minha-app-nova
+cd C:\repos\minha-app-nova
+git init
+```
+
+### 🏗️ Passo 2: inicializar o Spec Kit
+
+```powershell
+specify init --here --force --script ps --integration generic --integration-options="--commands-dir .roo/commands/"
+```
+
+> 💡 O Spec Kit 1.4.2 não tem a integração `roo`. A `generic` grava os comandos em `.roo/commands/`, que é a pasta que o fork lê.
+
+### 📦 Passo 3: instalar o bundle
+
+```powershell
+specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.4.0.zip
+specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.4.0.zip
+```
+
+A extensão mostra o aviso **"Untrusted Source"** por vir de uma URL: confira o endereço e responda `y`.
+
+Em desenvolvimento do bundle, dá para instalar direto das pastas: `specify extension add <bundle>\extensions\mia-migration --dev` e `specify preset add --dev <bundle>\presets\mia-dotnet`.
+
+### 🔒 Passo 4: proteger antes de começar
+
+```powershell
+# Hook que bloqueia commit com segredos (num projeto novo ainda não há outro pre-commit)
+Copy-Item .specify\extensions\mia-migration\scripts\pre-commit .git\hooks\pre-commit
+
+# Recomendado: tirar a permissão de escrita no legado e no projeto modelo
+icacls C:\repos\sistema-legado /deny "$env:USERDOMAIN\$($env:USERNAME):(OI)(CI)(WD,AD,WEA,WA,DE,DC)"
+icacls C:\repos\projeto-modelo /deny "$env:USERDOMAIN\$($env:USERNAME):(OI)(CI)(WD,AD,WEA,WA,DE,DC)"
+
+# Ponto de partida no git
+git add -A
+git commit -m "Spec Kit e mia-migration-bundle instalados"
+```
+
+Detalhes e como desfazer em [Segurança](#-segurança) e [Proteção do legado e do projeto modelo](#️-proteção-do-legado-e-do-projeto-modelo).
+
+### 🔎 Passo 5: conferir a instalação
+
+```powershell
+specify extension list
+specify preset list
+dir .roo\commands\speckit.mia-migration.*
+```
+
+Devem aparecer a extensão `mia-migration`, o preset `mia-dotnet` e quatro comandos. Abra a pasta no VS Code (`code .`) e digite `/` no painel do Mia Code: os comandos `speckit.*` devem estar na lista. Se não estiverem, rode `Developer: Reload Window`.
+
+### ▶️ Passo 6: executar no agente, nesta ordem
 
 ```
 /speckit.constitution
 /speckit.mia-migration.mapear-legado
 /speckit.mia-migration.de-para
-/speckit.specify
+/speckit.specify <o que especificar>
 /speckit.plan
 /speckit.tasks
 /speckit.implement
-/speckit.mia-migration.validar-etapa
+/speckit.mia-migration.validar-etapa <etapa>
 ```
+
+| Comando | O que ter em mãos ou conferir |
+|---|---|
+| `constitution` | Confira que `.specify/memory/constitution.md` recebeu os "Postulados do banco" |
+| `mapear-legado` | Ele pergunta o **caminho do legado** e o **caminho do projeto modelo**; informe o caminho completo e aprove a leitura quando o fork pedir |
+| `de-para` | Ele pergunta o **nome de quem aprova** e depois as decisões |
+| `specify` | Antes de especificar, deve executar o `preparar-specify`; sem de/para concluído, ele deve parar |
+
+A configuração fica em `.specify/extensions/mia-migration/mia-migration-config.yml` e também pode ser editada à mão.
 
 > 🔁 Se a validação reprovar a etapa, corrija com `/speckit.implement` e rode `validar-etapa` de novo.
 

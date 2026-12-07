@@ -72,14 +72,14 @@
       <text x="975" y="410">validar-</text><text x="975" y="425">etapa</text>
     </g>
     <g font-size="10" fill="#445">
-      <text x="205" y="136">init, instalar, config</text>
+      <text x="205" y="136">init, constitution</text>
       <text x="425" y="136">responde às dúvidas</text>
       <text x="755" y="136">de/para, paridade</text>
       <text x="1085" y="136">relatório e virada</text>
       <text x="535" y="280">só o que migra</text>
       <text x="645" y="262">spec → plano</text>
       <text x="865" y="285">código e testes</text>
-      <text x="315" y="439">gera inventario.md</text>
+      <text x="315" y="439">gera 7 artefatos</text>
       <text x="425" y="432">gera de-para.md</text>
       <text x="975" y="439">legado + modelo</text>
     </g>

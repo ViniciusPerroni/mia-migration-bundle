@@ -22,10 +22,10 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 
 | Peça | Tipo | Para que serve |
 |---|---|---|
-| 🔌 [`mia-migration`](extensions/mia-migration) | Extensão | Acrescenta três comandos novos: mapear o legado, fazer o de/para e validar cada etapa migrada |
+| 🔌 [`mia-migration`](extensions/mia-migration) | Extensão | Acrescenta os comandos de mapear o legado, fazer o de/para e validar cada etapa migrada, e um gancho antes do `specify` |
 | 🎛️ [`mia-dotnet`](presets/mia-dotnet) | Preset | Faz os comandos que o Spec Kit já tem gerarem saídas com as regras da casa para .NET |
 
-🏷️ **Versão:** 0.2.0 (MVP)
+🏷️ **Versão:** 0.3.0 (MVP)
 
 ---
 
@@ -38,6 +38,7 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 | 🗺️ `/speckit.mia-migration.mapear-legado` | Pergunta o caminho do projeto legado e do projeto modelo, sem sugerir nem procurar nada, aguarda a resposta e só então grava o `mia-migration-config.yml`. Depois lê o legado sem alterá-lo, em qualquer tecnologia, e gera em `.specify/migracao/` sete arquivos: `INVENTARIO.md` (itens `L-NNN`, regras implícitas `I-NNN` e possíveis defeitos `D-NNN`), `STACK.md`, `ARQUITETURA.md`, `DOMINIO.md`, `QUALIDADE.md`, `ANALISE-CONSOLIDADA.md` (com a complexidade da migração) e `PROJETO.md`. Tudo com evidência `caminho:linha`. |
 | 🔀 `/speckit.mia-migration.de-para` | Lê os artefatos do `mapear-legado` e, para cada item do inventário (`L`, `I` e `D`), registra o destino (migra igual, migra com mudança, não migra ou defeito corrigido), com motivo, comportamento novo e quem aprovou (nome e data). Confirma em lotes o que não tem dúvida, pergunta o que tem, confere contradições e gera `.specify/migracao/de-para.md`. |
 | ✅ `/speckit.mia-migration.validar-etapa` | Valida uma etapa já implementada: confere se atende as regras do legado (de/para, com testes de paridade) e as questões técnicas do projeto modelo (camadas, nomes, bibliotecas, testes, segredos). Não altera nada; gera `.specify/migracao/validacao-<etapa>.md` com as divergências e um veredito recomendado. |
+| 🪝 `/speckit.mia-migration.preparar-specify` | Gancho obrigatório antes do `/speckit.specify`: lê o de/para (para se não existir ou tiver pendentes), o `PROJETO.md` e o `DOMINIO.md`. Não precisa ser chamado à mão. |
 | ⚙️ `config-template.yml` | Modelo do `mia-migration-config.yml`, criado em `.specify/extensions/mia-migration/`: onde estão o legado, o projeto modelo e a pasta de saída. |
 
 ### 🎛️ Preset mia-dotnet
@@ -47,7 +48,6 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 | 📜 `constitution-addendum.md` | Acrescenta à constituição os postulados do banco: regra com fonte, legado somente leitura, projeto modelo como referência, nada muda em silêncio, nenhum segredo no código. |
 | 📐 `plan-addendum.md` | Acrescenta ao plano as seções obrigatórias: aderência ao projeto modelo, carga de dados e paridade com o legado. |
 | ☑️ `tasks-addendum.md` | Acrescenta às tarefas a carga de dados e os testes de paridade. |
-| 📝 `speckit.specify.md` | Faz o `/speckit.specify` ler o de/para antes de especificar e considerar só o que ele manda migrar. Se existirem, lê também `PROJETO.md` (escopo e restrições) e `DOMINIO.md` (vocabulário do negócio). |
 
 ---
 
@@ -68,9 +68,10 @@ O bundle não substitui o Spec Kit. Ele se encaixa nele com duas peças:
 
 ### 🐙 GitHub Spec Kit
 
-1. **`/speckit.specify`:** gera a especificação, agora lendo o de/para.
-2. **`/speckit.plan`:** gera o plano técnico.
-3. **`/speckit.tasks` e `/speckit.implement`:** geram as tarefas e implementam código e testes.
+1. **`/speckit.constitution`:** grava na constituição os postulados do preset.
+2. **`/speckit.specify`:** gera a especificação, depois do gancho que lê o de/para.
+3. **`/speckit.plan`:** gera o plano técnico.
+4. **`/speckit.tasks` e `/speckit.implement`:** geram as tarefas e implementam código e testes.
 
 Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 
@@ -85,13 +86,19 @@ Em todos esses passos ele usa o que o preset `mia-dotnet` acrescentou.
 
 ## 🚀 Como usar
 
+> 🐍 **Pré-requisito no Windows:** os scripts do Spec Kit precisam de um Python 3 com PyYAML para juntar os adendos do preset. Se `python3` for só o atalho da Microsoft Store, `plan`, `tasks` e `constitution` falham. Aponte para o Python do próprio `specify` (instalado com `uv`) e reinicie o VS Code:
+>
+> ```powershell
+> [Environment]::SetEnvironmentVariable('SPECKIT_PYTHON_EXECUTABLE', "$env:APPDATA\uv\tools\specify-cli\Scripts\python.exe", 'User')
+> ```
+
 ```bash
 # 1. No repositório do programa a migrar
 specify init --here --force --integration generic --integration-options="--commands-dir .roo/commands/"
 
 # 2. Instalar o bundle, direto do GitHub
-specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.2.0.zip
-specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.2.0.zip
+specify extension add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-migration-0.3.0.zip
+specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-migration-bundle/main/dist/mia-dotnet-0.3.0.zip
 
 # Alternativa em desenvolvimento: instalar direto das pastas
 # specify extension add <caminho>/extensions/mia-migration --dev
@@ -111,6 +118,7 @@ specify preset add --from https://raw.githubusercontent.com/ViniciusPerroni/mia-
 Depois, no agente, na ordem:
 
 ```
+/speckit.constitution
 /speckit.mia-migration.mapear-legado
 /speckit.mia-migration.de-para
 /speckit.specify
@@ -151,10 +159,10 @@ mia-migration-bundle/
 │   └── commands/
 │       ├── speckit.mia-migration.mapear-legado.md
 │       ├── speckit.mia-migration.de-para.md
-│       └── speckit.mia-migration.validar-etapa.md
+│       ├── speckit.mia-migration.validar-etapa.md
+│       └── speckit.mia-migration.preparar-specify.md
 └── presets/mia-dotnet/
     ├── preset.yml
-    ├── commands/speckit.specify.md
     └── templates/
         ├── constitution-addendum.md
         ├── plan-addendum.md

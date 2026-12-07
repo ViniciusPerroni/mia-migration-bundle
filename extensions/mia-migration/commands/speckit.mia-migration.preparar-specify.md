@@ -1,4 +1,10 @@
-## Antes de especificar (preset mia-dotnet)
+---
+description: "Preparação obrigatória antes do /speckit.specify: lê o de/para e os artefatos da migração"
+---
+
+# Preparar a especificação
+
+Este comando roda como gancho obrigatório antes do `__SPECKIT_COMMAND_SPECIFY__`. Ele não escreve arquivos: carrega as decisões da migração e define as regras que a especificação deve seguir. Se mandar parar, **a especificação não é gerada**.
 
 Este repositório é uma migração de legado. Os artefatos do mapeamento ficam na pasta de saída da migração (`.specify/migracao/`, ou a indicada em `.specify/extensions/mia-migration/mia-migration-config.yml`).
 
@@ -15,4 +21,6 @@ Este repositório é uma migração de legado. Os artefatos do mapeamento ficam 
 6. Para "Migra com mudança" e "Defeito corrigido", o requisito descreve o **comportamento novo** registrado em "Diferenças aprovadas".
 7. As "Lacunas herdadas" do de/para entram na especificação como premissas ou pontos a esclarecer.
 
-{CORE_TEMPLATE}
+## Entrega
+
+Responda em poucas linhas: situação do de/para, escopo, quantos itens entram na especificação e as regras acima. Depois volte ao `__SPECKIT_COMMAND_SPECIFY__` e siga essas regras.

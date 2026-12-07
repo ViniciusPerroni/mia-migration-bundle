@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "mia-migration"
   name: "MIA-Migration"
-  version: "0.2.0"
+  version: "0.3.0"
   description: "Comandos de migração de legado: mapear o legado com evidência caminho:linha, decidir o destino de cada item (de/para) e validar cada etapa migrada."
   category: "process"
   effect: "read-write"
@@ -29,6 +29,10 @@ provides:
       file: "commands/speckit.mia-migration.validar-etapa.md"
       description: "Valida uma etapa migrada contra as regras do legado (de/para) e as questões técnicas do projeto modelo"
 
+    - name: "speckit.mia-migration.preparar-specify"
+      file: "commands/speckit.mia-migration.preparar-specify.md"
+      description: "Preparação obrigatória antes do /speckit.specify: lê o de/para e os artefatos da migração"
+
     # Pós-MVP:
     # - name: "speckit.mia-migration.paridade"
     # - name: "speckit.mia-migration.validar-paridade"
@@ -38,6 +42,14 @@ provides:
       template: "config-template.yml"
       description: "Onde ficam o legado e o projeto modelo"
       required: true
+
+hooks:
+  # Roda antes do /speckit.specify. É um gancho, e não um "wrap" de preset,
+  # porque presets não registram comandos na integração "generic".
+  before_specify:
+    command: "speckit.mia-migration.preparar-specify"
+    optional: false
+    description: "Lê o de/para antes de especificar. Se não conseguir invocar o comando, leia speckit.mia-migration.preparar-specify.md na pasta de comandos e siga-o."
 
 tags:
   - "migration"
